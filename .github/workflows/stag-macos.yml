@@ -1,4 +1,4 @@
-name: STAG macOS preview
+name: STAG and MCP macOS preview
 on:
   push:
     branches: [build/stag-macos]
@@ -10,8 +10,8 @@ jobs:
       fail-fast: false
       matrix:
         target: [aarch64-apple-darwin, x86_64-apple-darwin]
-    runs-on: macos-latest
-    timeout-minutes: 85
+    runs-on: macos-26-intel
+    timeout-minutes: 100
     env:
       CARGO_PROFILE_RELEASE_LTO: "false"
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
@@ -26,13 +26,13 @@ jobs:
       - run: scripts/package.sh --version "0.2.0-stag.${{ github.run_number }}" --target ${{ matrix.target }}
       - name: Check package
         run: |
-          file target/${{ matrix.target }}/release/libretune-gpui
+          file target/${{ matrix.target }}/release/libretune
           hdiutil verify dist/*.dmg
           shasum -a 256 dist/*.dmg
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: success() || failure()
         with:
-          name: LibreTune-STAG-${{ matrix.target }}
+          name: LibreTune-STAG-MCP-${{ matrix.target }}
           path: |
             dist/*.dmg
             dist/*.zip
